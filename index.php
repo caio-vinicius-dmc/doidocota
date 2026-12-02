@@ -155,6 +155,14 @@ page_start('Mural de Cotas', 'public-wall');
                     </div>
                 <?php endif; ?>
             </div>
+            <?php if ($count > 1): ?>
+                <div class="carousel-speed" role="group" aria-label="Intervalo de troca das fotos" data-speed-controls hidden>
+                    <span>Velocidade</span>
+                    <?php foreach ([1, 2, 3] as $seconds): ?>
+                        <button class="button" type="button" data-carousel-speed="<?= $seconds * 1000 ?>" aria-pressed="<?= $seconds === 2 ? 'true' : 'false' ?>" aria-label="Trocar de pessoa a cada <?= $seconds ?> <?= $seconds === 1 ? 'segundo' : 'segundos' ?>"><?= $seconds ?>s</button>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         </div>
     </section>
     <section class="wall-cash<?= $ledger['contribution_units'] > 0 ? ' has-contributions' : '' ?>" aria-labelledby="wall-cash-title">

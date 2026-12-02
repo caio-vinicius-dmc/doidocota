@@ -29,6 +29,7 @@ function initWall() {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let paused = motion.matches;
     let startedByUser = false;
+    let carouselInterval = 2000;
     let interval;
     let carousel;
     let syncPause;
@@ -58,8 +59,9 @@ function initWall() {
         const position = carousel.querySelector('[data-position]');
         const announcement = carousel.querySelector('[data-slide-message]');
         const pause = carousel.querySelector('[data-pause]');
+        const speedButtons = [...carousel.querySelectorAll('[data-carousel-speed]')];
         const center = 'translate3d(0, 0, 12px)';
-        const timing = { duration: 740, easing: 'cubic-bezier(.3, .64, .28, 1)', fill: 'both' };
+        const timing = { duration: carouselInterval * .74, easing: 'cubic-bezier(.3, .64, .28, 1)', fill: 'both' };
         let index = 0;
         let activeSwap;
         let queuedStep;
@@ -113,7 +115,7 @@ function initWall() {
                 outgoing.animate([front, { transform: side(-step), opacity: 0 }], timing),
                 incoming.animate([{ transform: side(step), opacity: 0 }, front], timing),
             ];
-            const swap = { outgoing, animations };
+            const swap = { outgoing, animations, duration: timing.duration };
             activeSwap = swap;
             Promise.allSettled(animations.map(animation => animation.finished)).then(() => finishSwap(swap));
         }
@@ -124,9 +126,32 @@ function initWall() {
                     if (!document.hidden) {
                         move(1);
                     }
-                }, 1000);
+                }, carouselInterval);
             }
         }
+        function syncSpeed() {
+            carousel.dataset.carouselInterval = String(carouselInterval);
+            speedButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.carouselSpeed) === carouselInterval)));
+            timing.duration = carouselInterval * .74;
+        }
+        speedButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const selected = Number(button.dataset.carouselSpeed);
+                if (![1000, 2000, 3000].includes(selected)) return;
+                carouselInterval = selected;
+                syncSpeed();
+                if (activeSwap) {
+                    activeSwap.animations.forEach(animation => {
+                        const rate = activeSwap.duration / timing.duration;
+                        if (typeof animation.updatePlaybackRate === 'function') animation.updatePlaybackRate(rate);
+                        else animation.playbackRate = rate;
+                    });
+                }
+                schedule();
+            });
+        });
+        carousel.querySelector('[data-speed-controls]').hidden = false;
+        syncSpeed();
         syncPause = () => {
             const label = paused ? 'Reproduzir carrossel' : 'Pausar carrossel';
             pause.setAttribute('aria-label', label);
