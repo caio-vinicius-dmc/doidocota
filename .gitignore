@@ -1,0 +1,23 @@
+/app/config.local.php
+
+# Configuração privada e credenciais de instalações.
+/.env
+/.env.*
+!/.env.example
+/acesso-inicial.txt
+
+# Pacotes gerados, cópias de segurança e arquivos temporários.
+/dist/
+/releases/
+/backups/
+/*-qa-*/
+*.zip
+*.log
+*.bak
+*.tmp
+
+# Arquivos locais do sistema e do editor.
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/
